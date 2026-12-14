@@ -20,7 +20,7 @@ DESCR = {
     'contatti.html': 'Raccontami il tuo progetto: fotografia, video, cortometraggi ed eventi ad Altamura, in Puglia e oltre. Ti rispondo di solito entro un giorno.',
     'privacy.html': 'Informativa privacy e cookie di produkts.it: quali dati raccolgo, perché e per quanto tempo.',
     'link.html': 'Karim Ismail, fotografo, videomaker e D.O.P. di produkts.it: lavori, contatti, WhatsApp e social in un posto solo.',
-    'dynamis.html': 'Dynamis, cortometraggio verticale prodotto da produkts.it, regia di Giada Bellanova: selezionato al VerticalMovie Festival 2026 alla Casa del Cinema di Roma.',
+    'dynamis.html': 'Dynamis, cortometraggio verticale prodotto da produkts.it, regia di Giada Bellanova: finalista al VerticalMovie Festival 2026 alla Casa del Cinema di Roma.',
 }
 IMG = {'dynamis.html': SITE + '/dynamis.jpg'}
 # Versione inglese (en/, generata da inglese.py): descrizioni delle pagine principali
@@ -31,7 +31,7 @@ DESCR_EN = {
     'reviews.html': 'Reviews from people who worked with produkts.it: birthdays, communions, christenings, events and sports photography.',
     'contact.html': 'Tell me about your project: photography, video, short films and events in Altamura, Apulia, across Italy and beyond. I usually reply within a day.',
     'privacy.html': 'Privacy and cookie notice of produkts.it: what data I collect, why and for how long.',
-    'dynamis.html': 'Dynamis, vertical short film produced by produkts.it, directed by Giada Bellanova: selected at the VerticalMovie Festival 2026 at the Casa del Cinema in Rome.',
+    'dynamis.html': 'Dynamis, vertical short film produced by produkts.it, directed by Giada Bellanova: finalist at the VerticalMovie Festival 2026 at the Casa del Cinema in Rome.',
 }
 # pagina italiana → inglese (le pagine dei lavori hanno lo stesso nome)
 EN_NOME = {'index.html': 'index.html', 'lavori.html': 'work.html', 'chi-sono.html': 'about.html', 'recensioni.html': 'reviews.html',

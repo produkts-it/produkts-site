@@ -555,7 +555,7 @@ _dyn = next(w for w in WORKS if w['slug'] == 'dynamis')
 put('dynamis.html', 'dynamis:credits', credits(DYNAMIS, 'Troupe') + schema_lavoro(
     dict(DYNAMIS, year=_dyn['year'], img=_dyn['img'], cats=_dyn['cats'], yt='nLLtk0Lwxq8', gen='Corto verticale',
          role='Produttore, direttore della fotografia, montaggio, color e VFX'),
-    'Dynamis, cortometraggio verticale prodotto da produkts.it, regia di Giada Bellanova: nomination al VerticalMovie Festival 2026 alla Casa del Cinema di Roma.'))
+    'Dynamis, cortometraggio verticale prodotto da produkts.it, regia di Giada Bellanova: finalista al VerticalMovie Festival 2026 alla Casa del Cinema di Roma.'))
 put('lavori.html', 'lavori:tabs', ''.join(tab(c, l) for c, l in CAT_LABELS if c == 'Tutti' or any(c in w['cats'] for w in griglia())))
 put('lavori.html', 'lavori:griglia', ''.join(card(w, i) for i, w in enumerate(griglia())))
 s = open(os.path.join(OUT, 'lavori.html'), encoding='utf-8').read()
