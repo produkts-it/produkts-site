@@ -26,6 +26,9 @@ import * as statistiche from '../../_statistiche.js';
 //   POST /api/admin/gallerie/:id        { attiva } | { nuovoCodice: true } | { elimina: true } | { cliente, titolo, data } | { ordine: [nomi], copertina: path, fuoco: "x% y%" }
 //   POST /api/admin/gallerie/:id        { aggiorna: true } → rilegge Aruba, dice cosa è cambiato dall'ultima volta e lo mostra subito ai clienti
 
+/** percorso → versione di ogni foto, per gli indirizzi delle anteprime nel pannello */
+const versioni = (s) => Object.fromEntries(s.sezioni.flatMap((x) => x.foto).map((f) => [f.path, f.v || f.mod]));
+
 export async function onRequest({ request, env, params }) {
   if (!(await autorizzato(request, env))) return json({ errore: 'Accesso negato.' }, 401);
   const [cosa, id] = params.percorso || [];
@@ -111,14 +114,15 @@ export async function onRequest({ request, env, params }) {
       let s;
       try { s = await aruba.struttura(l, true); } catch (err) { return json({ errore: 'Non riesco a leggere il link Aruba: ' + err.message }, 400); }
       if (!s.totale) return json({ errore: 'Nella cartella condivisa non ho trovato foto.' }, 400);
-      let codice;
+      let codice, nuovoId;
       for (let i = 0; i < 5; i++) {
         codice = nuovoCodice();
         const r = await env.DB.prepare('INSERT OR IGNORE INTO gallerie (codice, cliente, titolo, data, link, istantanea) VALUES (?, ?, ?, ?, ?, ?)')
           .bind(codice, cliente, String(d.titolo || '').trim().slice(0, 120), String(d.data || '').trim().slice(0, 40), linkAruba, istantanea(s)).run();
-        if (r.meta.changes) break;
+        if (r.meta.changes) { nuovoId = r.meta.last_row_id; break; }
       }
-      return json({ ok: true, codice, foto: s.totale, sezioni: s.sezioni.map((x) => x.nome || '(cartella principale)') });
+      return json({ ok: true, id: nuovoId, codice, foto: s.totale, sezioni: s.sezioni.map((x) => x.nome || '(cartella principale)'),
+        versioni: versioni(s) });
     }
     if (request.method === 'GET' && n > 0) {
       const g = await env.DB.prepare('SELECT * FROM gallerie WHERE id = ?').bind(n).first();
@@ -127,7 +131,7 @@ export async function onRequest({ request, env, params }) {
       try { s = await aruba.struttura(aruba.link(g.link), true); } catch (err) { return json({ errore: 'Non riesco a leggere il link Aruba: ' + err.message }, 502); }
       const sezioni = ordina(s.sezioni, g.ordine);
       return json({ codice: g.codice, copertina: copertina(sezioni, g.copertina), fuoco: fuoco(g.fuoco), sezioni: sezioni.map((x) => ({ nome: x.nome, foto: x.foto.map((f) => f.path) })),
-        versioni: Object.fromEntries(s.sezioni.flatMap((x) => x.foto).map((f) => [f.path, f.v || f.mod])) });
+        versioni: versioni(s) });
     }
     if (request.method === 'POST' && n > 0) {
       const d = (await corpo(request)) || {};
@@ -139,9 +143,8 @@ export async function onRequest({ request, env, params }) {
         try { s = await aruba.struttura(aruba.link(g.link), true); } catch (err) { return json({ errore: 'Non riesco a leggere il link Aruba: ' + err.message }, 502); }
         const m = modifiche(s, g.istantanea, g.creato);
         await env.DB.prepare("UPDATE gallerie SET istantanea = ?, aggiornata = datetime('now') WHERE id = ?").bind(istantanea(s), n).run();
-        const tutte = s.sezioni.flatMap((x) => x.foto);
-        return json({ ...m, codice: g.codice, totale: s.totale, sezioni: s.sezioni.length,
-          versioni: Object.fromEntries(tutte.map((f) => [f.path, f.v || f.mod])) });
+        return json({ ...m, codice: g.codice, attiva: !!g.attiva, totale: s.totale, sezioni: s.sezioni.length,
+          versioni: versioni(s) });
       }
       if (Array.isArray(d.ordine)) await env.DB.prepare('UPDATE gallerie SET ordine = ? WHERE id = ?').bind(JSON.stringify(d.ordine.map(String).slice(0, 200)), n).run();
       if (typeof d.copertina === 'string') await env.DB.prepare('UPDATE gallerie SET copertina = ? WHERE id = ?').bind(d.copertina.slice(0, 500), n).run();

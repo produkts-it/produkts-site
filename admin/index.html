@@ -214,6 +214,29 @@ var FORM_G='<form class="item gform" id="gform" style="border-color:var(--steel)
  +'<div class="gcampi"><label>Cliente<input name="cliente" required placeholder="Nome e cognome"></label><label>Evento<input name="titolo" placeholder="Comunione, 18 anni…"></label>'
  +'<label>Data<span class="gdata"><input name="data" type="date"><button type="button" data-goggi="1">Oggi</button></span></label><label style="flex-basis:100%">Link Aruba Drive<input name="link" required placeholder="https://….arubadrive.com/s/…"></label></div>'
  +'<div class="az"><button type="submit" class="on">Crea galleria</button></div><p class="gesito" hidden></p></form>';
+/* Preparazione delle miniature: la prima volta Aruba le crea dagli originali (5-20 secondi l'una), poi le tiene pronte.
+   Le chiede il pannello, quattro alla volta, dopo "Crea galleria" e "Aggiorna da Aruba", così il cliente non aspetta. */
+var PRE={};
+function testoPre(id){
+  var s=PRE[id];if(!s)return '';
+  if(s.fatte<s.totale)return '<p class="gesito">Preparo le foto: '+s.fatte+' di '+s.totale+'. Tieni aperto il pannello fino alla fine e manda il link dopo, così al cliente si aprono subito.</p><div class="stv"><i style="width:'+Math.round(s.fatte/s.totale*100)+'%"></i></div>';
+  return s.perse?'<p class="gesito err">Foto pronte, tranne '+s.perse+'. Premi «Aggiorna da Aruba» per riprovare.</p>':'<p class="gesito ok">Foto pronte: la galleria si apre veloce, puoi mandare il link.</p>';
+}
+function mostraPre(id){var box=document.getElementById('gpre-'+id);if(box){box.innerHTML=testoPre(id);box.hidden=!PRE[id]}}
+async function prepara(id,codice,versioni){
+  var coda=Object.keys(versioni),s=PRE[id]={fatte:0,totale:coda.length,perse:0};
+  if(!coda.length){delete PRE[id];return}
+  var una=async function(p){
+    for(var i=0;i<2;i++){
+      try{var r=await fetch('/api/galleria/anteprima?c='+encodeURIComponent(codice)+'&s=480&p='+encodeURIComponent(p)+'&v='+encodeURIComponent(versioni[p]));await r.arrayBuffer();if(r.ok)return true}catch(x){/* riprova una volta */}
+      if(PRE[id]!==s)return false;
+    }
+    return false;
+  };
+  var fila=async function(){while(coda.length&&PRE[id]===s){var ok=await una(coda.shift());if(PRE[id]!==s)return;if(!ok)s.perse++;s.fatte++;mostraPre(id)}};
+  mostraPre(id);
+  await Promise.all([fila(),fila(),fila(),fila()]);
+}
 function linkG(g){return SITO+'/galleria?c='+g.codice}
 function waG(g){return 'https://wa.me/?text='+encodeURIComponent('Ciao '+g.cliente.split(' ')[0]+'! 👋\nLe tue foto'+(g.titolo?' ('+g.titolo+')':'')+' sono pronte 📸✨\n\n👉 Le trovi qui:\n'+linkG(g)
   +'\n\n🔐 Il tuo codice: *'+g.codice+'*\n(ti serve se entri da produkts.it → Area clienti)\n\n⬇️ Puoi scaricarle una alla volta o tutte insieme in alta qualità.\n\nFammi sapere se ti piacciono! 🤍\nKarim · produkts.it')}
@@ -236,6 +259,7 @@ function gal(g){
    +'<button type="button" data-gedit="'+g.id+'" data-gcodice="'+e(g.codice)+'">Ordine e copertina</button>'
    +'<button type="button" data-gagg="'+g.id+'">Aggiorna da Aruba</button>'
    +(g.ultimo_download||g.download?'<button type="button" data-gdl="'+g.id+'">Download</button>':'')+'</div>'
+   +'<div class="gedit" id="gpre-'+g.id+'"'+(PRE[g.id]?'':' hidden')+'>'+testoPre(g.id)+'</div>'
    +'<div class="gedit" id="gagg-'+g.id+'" hidden></div><div class="gedit" id="ged-'+g.id+'" hidden></div><div class="gedit" id="gdl-'+g.id+'" hidden></div></div>';
 }
 document.addEventListener('submit',async function(ev){
@@ -244,7 +268,7 @@ document.addEventListener('submit',async function(ev){
   ['cliente','titolo','data','link'].forEach(function(k){dati[k]=f.elements[k].value});
   if(/^\d{4}-\d{2}-\d{2}$/.test(dati.data))dati.data=dati.data.split('-').reverse().join('.'); /* 2026-10-18 → 18.10.2026 */
   b.disabled=true;b.textContent='Controllo il link…';es.hidden=true;
-  try{var r=await api('gallerie',dati);carica();setTimeout(function(){var n=document.querySelector('.gform .gesito');if(n){n.hidden=false;n.className='gesito ok';n.textContent='Galleria creata: '+r.foto+' foto in '+r.sezioni.length+' sezioni ('+r.sezioni.join(', ')+'). Ora mandala al cliente con il pulsante WhatsApp qui sotto.'}},300)}
+  try{var r=await api('gallerie',dati);prepara(r.id,r.codice,r.versioni);carica();setTimeout(function(){var n=document.querySelector('.gform .gesito');if(n){n.hidden=false;n.className='gesito ok';n.textContent='Galleria creata: '+r.foto+' foto in '+r.sezioni.length+' sezioni ('+r.sezioni.join(', ')+'). Sto preparando le foto: quando sono pronte mandala al cliente con il pulsante WhatsApp qui sotto.'}},300)}
   catch(err){es.hidden=false;es.className='gesito err';es.textContent=err.message}
   finally{b.disabled=false;b.textContent='Crea galleria'}
 });
@@ -311,6 +335,7 @@ async function aggiorna(id,b){
         +blocco('Nuove',r.aggiunte,true)+blocco('Sostituite',r.modificate,true)+blocco('Tolte',r.rimosse,false);
     }
     box.innerHTML=h;
+    if(r.attiva)prepara(id,r.codice,r.versioni);
   }catch(err){box.innerHTML='<p class="err">'+e(err.message)+'</p>'}
   finally{b.disabled=false}
 }
