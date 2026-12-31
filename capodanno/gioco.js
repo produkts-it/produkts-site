@@ -1,7 +1,10 @@
 // CHE BOTTO! — telefono del giocatore. Chiede lo stato a /api/capodanno e disegna solo quello che riceve.
 (() => {
-  // Video facoltativi: mettere il file in /capodanno/video/ e scriverne il nome qui (1 sigla, 2 delitto, 6 finale)
-  const VIDEO = { 1: null, 2: null, 6: null };
+  // Video che aprono ogni fase: file .mp4 e copertina .jpg in /capodanno/video/ (0 = invito nella pagina d'ingresso)
+  const VIDEO = { 0: '0-invito', 1: '1-sigla', 2: '2-delitto', 3: '3-chef', 4: '4-candela', 6: '6-finale' };
+  const video = (n, attr = '') => VIDEO[n] ? `<video src="/capodanno/video/${VIDEO[n]}.mp4" poster="/capodanno/video/${VIDEO[n]}.jpg" width="720" height="1280" controls playsinline ${attr}></video>` : '';
+  // Suona solo il telefono di chi ha la regia: gli altri lo vedono muto, altrimenti a tavola partono sei audio sfasati
+  const parti = (v, audio) => { if (!v) return; v.muted = !audio; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); };
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ps = (a) => a.map((t) => `<p>${esc(t)}</p>`).join('');
@@ -45,6 +48,7 @@
 
   // ---- Voce narrante ----
   const parla = (testi) => {
+    document.querySelectorAll('video').forEach((x) => x.pause());
     const v = window.speechSynthesis; if (!v) return avviso('Questo telefono non sa leggere ad alta voce.');
     if (v.speaking) { v.cancel(); return; }
     const voce = v.getVoices().find((x) => x.lang.startsWith('it'));
@@ -125,9 +129,9 @@
     const sesso = `<label>Che personaggio vuoi?</label><div class="scelte riga"><label><input type="radio" name="sesso" value="F" data-b="sesso">Femminile</label><label><input type="radio" name="sesso" value="M" data-b="sesso">Maschile</label></div>`;
     if (invito && !bozze.cod) bozze.cod = invito;
     const corpi = {
-      home: `<p style="margin-top:26px">Corrado Splendori conduce il Capodanno di Rete Sfarzo da ventidue edizioni. Stasera non arriverà a mezzanotte. Voi siete il suo cast, e uno di voi sa perché.</p><p class="tenue">Da 4 a 6 persone, due o tre ore, un telefono a testa. L'assassino lo sceglie il gioco: può essere anche chi organizza.</p><button class="btn" data-act="modo" data-m="crea">Crea una partita</button><button class="btn due" data-act="modo" data-m="entra">Entra con un codice</button><button class="link" data-act="modo" data-m="rientra">Rientro con il PIN</button>`,
+      home: `<p style="margin-top:26px">Corrado Splendori conduce il Capodanno di Rete Sfarzo da ventidue edizioni. Stasera non arriverà a mezzanotte. Voi siete il suo cast, e uno di voi sa perché.</p><p class="tenue">Da 4 a 6 persone, due o tre ore, un telefono a testa. L'assassino lo sceglie il gioco: può essere anche chi organizza.</p><button class="btn" data-act="modo" data-m="crea">Crea una partita</button><button class="btn due" data-act="modo" data-m="entra">Entra con un codice</button><button class="link" data-act="modo" data-m="rientra">Rientro con il PIN</button><h2>Un messaggio da Corrado</h2>${video(0, 'preload="none"')}`,
       crea: `<h2>Nuova partita</h2>${nome}${sesso}<br><button class="btn" data-act="crea">Crea la partita</button><button class="link" data-act="modo" data-m="home">Indietro</button>`,
-      entra: `<h2>${invito ? 'Sei nel cast' : 'Entra nel cast'}</h2><p>Scrivi come ti chiami: il personaggio te lo assegna la produzione.</p>${invito ? '' : cod}${nome}${sesso}<br><button class="btn" data-act="entra">Dammi il personaggio</button><button class="link" data-act="modo" data-m="rientra">Ero già dentro: rientro con il PIN</button>`,
+      entra: `<h2>${invito ? 'Sei nel cast' : 'Entra nel cast'}</h2><p>Scrivi come ti chiami: il personaggio te lo assegna la produzione.</p>${invito ? '' : cod}${nome}${sesso}<br><button class="btn" data-act="entra">Dammi il personaggio</button><button class="link" data-act="modo" data-m="rientra">Ero già dentro: rientro con il PIN</button><h2>Un messaggio da Corrado</h2>${video(0, 'preload="none"')}`,
       rientra: `<h2>Rientra in partita</h2>${cod}${nome}<label for="pin">PIN (è in fondo alla tua scheda)</label><input type="text" id="pin" data-b="pin" inputmode="numeric" maxlength="4" autocomplete="off"><br><br><button class="btn" data-act="rientra">Rientra</button><button class="link" data-act="modo" data-m="${invito ? 'entra' : 'home'}">Indietro</button>`,
     };
     return `<div class="lampadine" aria-hidden="true">${'<i></i>'.repeat(18)}</div><div class="insegna"><h1>Che<br>botto!</h1><p>Cena con delitto di Capodanno</p></div><div class="lampadine" aria-hidden="true">${'<i></i>'.repeat(18)}</div>${corpi[m]}`;
@@ -221,14 +225,15 @@
     const reg = st.regia ? '<p class="picc">Hai la regia: leggilo ad alta voce, oppure fallo leggere al telefono.</p>' : '';
     const T = {
       1: ['Signore e signori', st.prologo, 'Vai alla mia scheda'], 2: ['Edizione straordinaria', st.delitto, 'Vediamo chi è stato'],
-      3: ['Round 2', ["È arrivato il referto. Sappiamo l'ora esatta della morte e sul computer della redazione c'era un post mai pubblicato.", 'Ognuno di voi ha ricevuto in privato una prova sul vero alibi di qualcun altro. Mostratela, barattatela o tenetevela.', 'Nella vostra scheda c\'è una cosa da confessare.'], 'Alle prove'],
-      4: ['Round 3', ['Basta bugie: ognuno ammetta dov\'era davvero alle 23:37.', 'Adesso le sei prove sugli alibi sono sul tavolo, per tutti. Cinque reggono. Una no.'], 'Guardiamole bene'],
+      3: ['Torniamo in studio', ["È arrivato il referto. Sappiamo l'ora esatta della morte e sul computer della redazione c'era un post mai pubblicato.", 'Ognuno di voi ha ricevuto in privato una prova sul vero alibi di qualcun altro. Mostratela, barattatela o tenetevela.', 'Nella vostra scheda c\'è una cosa da confessare.'], 'Alle prove'],
+      4: ['Fine della pubblicità', ['Basta bugie: ognuno ammetta dov\'era davvero alle 23:37.', 'Adesso le sei prove sugli alibi sono sul tavolo, per tutti. Cinque reggono. Una no.'], 'Guardiamole bene'],
       5: ['Televoto', ['Un minuto a testa per la propria accusa, ad alta voce. Poi si vota in segreto dal telefono.'], 'Al voto'],
       6: ['Ci siamo', ['Il televoto è chiuso. Bicchieri pieni.'], 'Avanti'],
     }[st.fase];
     if (navigator.vibrate) navigator.vibrate(st.fase === 2 ? [500, 150, 500] : 120);
-    $('#sopra').innerHTML = `<div class="cartello ${st.fase === 2 ? 'nera' : ''}" role="dialog" aria-modal="true" aria-label="${T[0]}"><div>${VIDEO[st.fase] ? `<video src="/capodanno/video/${VIDEO[st.fase]}" controls playsinline preload="metadata"></video>` : ''}<h1>${T[0]}</h1>${ps(T[1])}${st.fase < 3 ? reg + `<button class="btn due" data-act="leggi" data-c="${st.fase === 1 ? 'prologo' : 'delitto'}">Fallo leggere al telefono</button>` : ''}<button class="btn" data-act="via">${T[2]}</button></div></div>`;
+    $('#sopra').innerHTML = `<div class="cartello ${st.fase === 2 ? 'nera' : ''}" role="dialog" aria-modal="true" aria-label="${T[0]}"><div>${video(st.fase, 'preload="auto"')}${VIDEO[st.fase] && !st.regia ? `<p class="picc tenue">L'audio esce dal telefono di ${esc(st.registaNome)}.</p>` : ''}<h1>${T[0]}</h1>${ps(T[1])}${st.fase < 3 ? reg + `<button class="btn due" data-act="leggi" data-c="${st.fase === 1 ? 'prologo' : 'delitto'}">Fallo leggere al telefono</button>` : ''}<button class="btn" data-act="via">${T[2]}</button></div></div>`;
     $('#sopra .btn:last-child').focus({ preventScroll: true });
+    parti($('#sopra video'), st.regia);
   }
 
   // ---- Orologi e fuochi ----
