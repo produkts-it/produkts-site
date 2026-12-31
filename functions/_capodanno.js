@@ -162,8 +162,8 @@ export const MOVENTE = {
 // Alibi: [prova che regge, prova che non regge]. Stesso titolo e stesso aspetto.
 export const ALIBI = {
   dodo: [
-    { tipo: 'video', titolo: 'Il provino di Dodò', sub: 'File PROVINO_DODO_ok.mp4 · Sala costumi', monitor: '−00:23:00', righe: [['File creato', '31 dicembre, 23:33'], ['Durata', '09:12, ripresa unica'], ['Fermo immagine', 'minuto 04:00']], nota: 'Dodò recita Medea tra gli appendiabiti. Alle sue spalle è acceso il monitor di studio, con il conto alla rovescia verso la mezzanotte.' },
-    { tipo: 'video', titolo: 'Il provino di Dodò', sub: 'File PROVINO_DODO_ok.mp4 · Sala costumi', monitor: '−00:51:00', righe: [['File creato', '31 dicembre, 23:33'], ['Durata', '09:12, ripresa unica'], ['Fermo immagine', 'minuto 04:00']], nota: 'Dodò recita Medea tra gli appendiabiti. Alle sue spalle è acceso il monitor di studio, con il conto alla rovescia verso la mezzanotte.' },
+    { tipo: 'video', titolo: 'Il provino di Dodò', sub: 'File PROVINO_DODO_ok.mp4 · Sala costumi', monitor: '−00:23:00', righe: [['File creato', '31 dicembre, 23:33'], ['Durata', '09:12, ripresa unica'], ['Fermo immagine', 'minuto 04:00']], nota: 'Dodò recita Medea davanti a una tenda di velluto. Alle sue spalle è acceso il monitor di studio, con il conto alla rovescia verso la mezzanotte.' },
+    { tipo: 'video', titolo: 'Il provino di Dodò', sub: 'File PROVINO_DODO_ok.mp4 · Sala costumi', monitor: '−00:51:00', righe: [['File creato', '31 dicembre, 23:33'], ['Durata', '09:12, ripresa unica'], ['Fermo immagine', 'minuto 04:00']], nota: 'Dodò recita Medea davanti a una tenda di velluto. Alle sue spalle è acceso il monitor di studio, con il conto alla rovescia verso la mezzanotte.' },
   ],
   ludo: [
     { tipo: 'log', titolo: 'Ordine su FollowerFacili', sub: 'Riepilogo account «ludofrangi» · Accesso dalla rete della terrazza', righe: [['Prodotto', '20.000 follower «Premium quasi umani»'], ['Inserito', '23:35, manuale'], ['Controllo antifrode', '23:37, riconoscimento del volto dal vivo: superato'], ['Consegna', '23:38'], ['Totale', '89,00 €']] },

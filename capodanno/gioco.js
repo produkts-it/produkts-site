@@ -14,37 +14,8 @@
   const invito = (new URLSearchParams(location.search).get('p') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
   if (invito && io && io.codice !== invito) io = null;
 
-  // ---- Ritratti ----
-  const PELLE = { dodo: '#e9a878', ludo: '#f6cda8', asteria: '#d99c72', katiuscia: '#efb68c', brando: '#dca07a', ruggero: '#f1c9ab' };
-  const FONDO = { dodo: '#0f8a94', ludo: '#e85d8a', asteria: '#3b2f9e', katiuscia: '#e07a1f', brando: '#2f8a4c', ruggero: '#7a5a3a' };
-  const DIETRO = {
-    dodo: '<path d="M18 74C10 20 34 4 62 6s52 22 42 70c10 14-2 30-16 26H32C16 104 8 88 18 74Z" fill="#f4d35e"/>',
-    ludo: '<path d="M30 56C28 22 44 14 60 14s34 8 31 42l5 74H24Z" fill="#6b3a1f"/>',
-    asteria: '<path d="M22 66C16 22 38 8 60 8s46 14 38 60l10 48H12Z" fill="#8d8aa8"/>',
-    katiuscia: '<circle cx="60" cy="48" r="44" fill="#a3152f"/><circle cx="24" cy="66" r="20" fill="#a3152f"/><circle cx="96" cy="66" r="20" fill="#a3152f"/>',
-    brando: '', ruggero: '',
-  };
-  const DAVANTI = {
-    dodo: '<path d="M33 48c6-22 44-28 55-2-14-10-38-6-55 2Z" fill="#f4d35e"/><circle cx="32" cy="78" r="5" fill="#fff"/><circle cx="88" cy="78" r="5" fill="#fff"/>',
-    ludo: '<path d="M32 54c0-26 26-30 28-30s28 4 28 30c-10-6-22-14-28-22-6 8-18 16-28 22Z" fill="#6b3a1f"/><rect x="84" y="92" width="22" height="38" rx="4" fill="#15122e"/><circle cx="95" cy="101" r="3" fill="#35d6e6"/>',
-    asteria: '<path d="M30 46c8-26 52-26 60 0-18-9-42-9-60 0Z" fill="#241c78"/><path d="m60 20 3 8 8 1-6 5 2 8-7-5-7 5 2-8-6-5 8-1Z" fill="#ffc61a"/>',
-    katiuscia: '<path d="M33 48c2-20 24-24 30-22 16 0 24 12 25 22-14-2-22-10-26-15-6 8-18 14-29 15Z" fill="#a3152f"/><path d="M92 128 82 100" stroke="#222" stroke-width="7" stroke-linecap="round"/><circle cx="80" cy="95" r="9" fill="#c9c9d6"/>',
-    brando: '<path d="M33 70c0 34 14 42 27 42s27-8 27-42c-4 12-12 14-27 14s-23-2-27-14Z" fill="#3a2214"/><path d="M34 40C16 30 30 6 46 14 52 0 74 2 76 14c18-6 28 18 10 26v12H34Z" fill="#fff"/><path d="M34 46h52" stroke="#c9c9d6" stroke-width="3"/>',
-    ruggero: '<path d="M32 50c-2-14 4-20 8-22M88 50c2-14-4-20-8-22" stroke="#6a6a72" stroke-width="7" fill="none" stroke-linecap="round"/><g fill="none" stroke="#1d1a33" stroke-width="3.5"><circle cx="48" cy="60" r="10"/><circle cx="72" cy="60" r="10"/><path d="M58 60h4"/></g><path d="m84 46 18-10" stroke="#15122e" stroke-width="6" stroke-linecap="round"/>',
-  };
-  const ABITO = {
-    dodo: '<path d="M14 140c2-26 22-32 46-32s44 6 46 32Z" fill="#cfd6e6"/><g fill="#fff"><circle cx="34" cy="126" r="2.5"/><circle cx="50" cy="132" r="2.5"/><circle cx="68" cy="124" r="2.5"/><circle cx="84" cy="131" r="2.5"/><circle cx="58" cy="119" r="2"/></g>',
-    ludo: '<path d="M18 140c2-24 20-30 42-30s40 6 42 30Z" fill="#fff"/>',
-    asteria: '<path d="M8 140c4-30 26-36 52-36s48 6 52 36Z" fill="#1f56b8"/><g fill="#ffc61a"><circle cx="30" cy="126" r="2.5"/><circle cx="88" cy="124" r="2.5"/><circle cx="60" cy="130" r="2.5"/></g>',
-    katiuscia: '<path d="M14 140c2-26 22-32 46-32s44 6 46 32Z" fill="#b9c3da"/><g fill="#fff"><circle cx="30" cy="130" r="2.5"/><circle cx="46" cy="122" r="2.5"/><circle cx="64" cy="132" r="2.5"/></g>',
-    brando: '<path d="M10 140c2-26 24-32 50-32s48 6 50 32Z" fill="#fff"/><path d="M60 112v28" stroke="#c9c9d6" stroke-width="2"/><path d="M80 118v16" stroke="#15122e" stroke-width="5" stroke-linecap="round"/>',
-    ruggero: '<path d="M12 140c2-26 22-32 48-32s46 6 48 32Z" fill="#46506b"/><path d="m60 114-7 8 7 18 7-18Z" fill="#e8233a"/>',
-  };
-  const ritratto = (id, nome = '') => {
-    const donna = 'dodo ludo asteria katiuscia'.includes(id);
-    const occhi = id === 'ludo' || id === 'dodo' ? '<path d="M42 58q6-6 12 0M66 58q6-6 12 0" stroke="#1d1a33" stroke-width="3" fill="none" stroke-linecap="round"/>' : '';
-    return `<svg class="quadro" viewBox="0 0 120 140" preserveAspectRatio="xMidYMax meet" ${nome ? `role="img" aria-label="${esc(nome)}"` : 'aria-hidden="true"'}><rect x="-300" y="-200" width="720" height="340" fill="${FONDO[id]}"/><g fill="#ffffff22">${[-246, -194, -142, -90, -38, 14, 66, 118, 170, 222, 274].map((x) => `<rect x="${x}" y="-200" width="26" height="340"/>`).join('')}</g>${DIETRO[id]}${ABITO[id]}<path d="M50 92h20v20q-10 9-20 0Z" fill="${PELLE[id]}" style="filter:brightness(.88)"/><ellipse cx="60" cy="64" rx="28" ry="33" fill="${PELLE[id]}"/><circle cx="48" cy="62" r="3.4" fill="#1d1a33"/><circle cx="72" cy="62" r="3.4" fill="#1d1a33"/>${occhi}<path d="M60 64l-3 11h5" stroke="#00000055" stroke-width="2" fill="none"/>${DAVANTI[id]}${donna ? '<path d="M50 83q5-5 10-1 5-4 10 1-10 10-20 0Z" fill="#d0163a"/>' : id === 'brando' ? '<path d="M50 84q10 7 20 0" stroke="#f4d9c4" stroke-width="3.5" fill="none" stroke-linecap="round"/>' : '<path d="M51 86q9-5 18 1" stroke="#7a3b2a" stroke-width="3" fill="none" stroke-linecap="round"/>'}</svg>`;
-  };
+  // ---- Ritratti: /capodanno/foto/<id>.jpg (mezzo busto 4:5) e <id>-viso.jpg (primo piano per i formati piccoli) ----
+  const ritratto = (id, nome = '', grande = false) => `<img class="quadro" src="/capodanno/foto/${id}${grande ? '' : '-viso'}.jpg" alt="${esc(nome)}">`;
 
   // ---- Voce narrante ----
   const parla = (testi) => {
@@ -106,7 +77,7 @@
       case 'chat': return `<div class="chat"><b>${esc(c.con)}</b><ul>${c.msgs.map(([m, t, o]) => `<li${m ? ' class="io"' : ''}>${esc(t)}<small>${esc(o)}</small></li>`).join('')}</ul></div>`;
       case 'vocale': return `<div class="vocale"><button data-act="ascolta" data-t="${esc(c.testo)}" aria-label="Ascolta il vocale"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 4v16l13-8Z" fill="currentColor"/></svg></button><svg viewBox="0 0 200 34" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: 40 }, (_, i) => { const h = 6 + Math.abs(Math.sin(i * 1.7) * 14 + Math.cos(i * .6) * 9); return `<rect x="${i * 5}" y="${17 - h / 2}" width="2.6" height="${h}" fill="#bfeee1"/>`; }).join('')}</svg><span>${esc(c.durata)}</span></div><p class="nota"><b>Trascrizione:</b> «${esc(c.testo)}»</p>`;
       case 'scontrino': return `<div class="scontrino"><b>${esc(c.sub)}</b>${c.righe.map(([a, b]) => `<div><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('')}</div>`;
-      case 'video': return `<svg class="fermo" viewBox="0 0 360 215" role="img" aria-label="Fermo immagine: alle spalle di Dodò un monitor segna ${esc(c.monitor)}"><rect width="360" height="215" fill="#3a2b3f"/><path d="M0 24h230" stroke="#999" stroke-width="5"/><g><path d="M20 26h34l8 120H12Z" fill="#c43d58"/><path d="M66 26h30l10 108H60Z" fill="#2c7f86"/><path d="M106 26h28l8 128h-42Z" fill="#d9a514"/><path d="M146 26h30l6 100h-40Z" fill="#6a56b8"/></g><rect x="222" y="30" width="122" height="78" fill="#0a0a12" stroke="#777" stroke-width="5"/><text x="283" y="52" fill="#fff" font-family="Barlow,sans-serif" font-size="12" text-anchor="middle">ALLA MEZZANOTTE</text><text x="283" y="86" fill="#ff4a5c" font-family="VT323,monospace" font-size="28" text-anchor="middle">${esc(c.monitor)}</text><svg x="110" y="62" width="130" height="153" viewBox="0 0 120 140">${DIETRO.dodo}${ABITO.dodo}<path d="M50 92h20v20q-10 9-20 0Z" fill="#cf9264"/><ellipse cx="60" cy="64" rx="28" ry="33" fill="${PELLE.dodo}"/><circle cx="48" cy="62" r="4" fill="#1d1a33"/><circle cx="72" cy="62" r="4" fill="#1d1a33"/>${DAVANTI.dodo}<ellipse cx="60" cy="84" rx="8" ry="10" fill="#7d0d1c"/></svg><circle cx="20" cy="196" r="6" fill="#e8233a"/><text x="33" y="201" fill="#fff" font-family="VT323,monospace" font-size="19">REC 04:00</text></svg>${righe(c.righe)}`;
+      case 'video': return `<svg class="fermo" viewBox="0 0 360 215" role="img" aria-label="Fermo immagine: alle spalle di Dodò un monitor segna ${esc(c.monitor)}"><rect width="360" height="215" fill="#0b2733"/><image href="/capodanno/foto/dodo.jpg" x="-100" y="-46" width="460" height="575"/><rect x="250" y="26" width="102" height="66" fill="#0a0a12" stroke="#777" stroke-width="5"/><text x="301" y="46" fill="#fff" font-family="Barlow,sans-serif" font-size="10.5" text-anchor="middle">ALLA MEZZANOTTE</text><text x="301" y="76" fill="#ff4a5c" font-family="VT323,monospace" font-size="25" text-anchor="middle">${esc(c.monitor)}</text><path d="M0 178h118v37H0z" fill="#000a"/><circle cx="20" cy="196" r="6" fill="#e8233a"/><text x="33" y="201" fill="#fff" font-family="VT323,monospace" font-size="19">REC 04:00</text></svg>${righe(c.righe)}`;
       case 'mixer': return righe([['Canale', c.canale], ['Sorgente', c.sorgente], ...c.righe]);
       case 'post': return postCard(c.testo);
       case 'orologio': return `<div class="orologio">${c.righe.map(([a, b]) => `<div><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('')}</div>`;
@@ -136,7 +107,7 @@
     };
     return `<div class="lampadine" aria-hidden="true">${'<i></i>'.repeat(18)}</div><div class="insegna"><h1>Che<br>botto!</h1><p>Cena con delitto di Capodanno</p></div><div class="lampadine" aria-hidden="true">${'<i></i>'.repeat(18)}</div>${corpi[m]}`;
   }
-  const testata = () => `<div class="sottopancia">${ritratto(st.io.id, st.io.nome)}<div class="fascia"><h1>${esc(st.io.nome)}</h1></div><div class="sotto">${esc(st.io.ruolo)}</div></div>`;
+  const testata = () => `<div class="sottopancia">${ritratto(st.io.id, st.io.nome, true)}<div class="fascia"><h1>${esc(st.io.nome)}</h1></div><div class="sotto">${esc(st.io.ruolo)}</div></div>`;
   const pubblicoIo = () => `<dl class="dl"><dt>Chi sei</dt><dd>${esc(st.io.chi)}</dd><dt>Come parli</dt><dd>${esc(st.io.vezzo)}</dd><dt>Cosa hai addosso</dt><dd>${esc(st.io.addosso)}</dd></dl><p class="tenue picc">Fin qui puoi raccontarlo a tutti.</p>`;
   const pin = () => `<p class="tenue picc" style="margin-top:22px">Se cambi telefono o si chiude la pagina: codice <b>${esc(st.codice)}</b>, nome <b>${esc(st.io.n)}</b>, PIN <b>${esc(st.io.pin)}</b>.</p>${st.regia ? '' : `<button class="link" data-act="regia">Prendi tu la regia (adesso ce l'ha ${esc(st.registaNome)})</button>`}`;
 
@@ -189,7 +160,7 @@
     if (f.passo === 0) b.push(`<section><h1>Il televoto è chiuso</h1><p>I voti sono arrivati. Appoggiate i telefoni, riempite i bicchieri. Chi ha la regia svela un pezzo alla volta.</p></section>`);
     if (f.arma) b.push(`<section ${f.passo === 1 ? 'class="colpo"' : ''}><h2>L'arma</h2><p>Corrado è stato colpito con <b>${esc(f.arma.nome)}</b>.</p></section>`);
     if (f.innocenti && f.passo === 2) b.push(`<section><h2>Potete respirare</h2>${f.innocenti.map((x) => `<div class="innocente">${ritratto(x.id)}<div><h3>${esc(x.nome)}</h3><p>${esc(x.perche)}</p></div></div>`).join('')}</section><section><h1>Ne restano due</h1><ul class="cast">${f.rimasti.map((x) => `<li>${ritratto(x.id)}<strong>${esc(x.nome)}</strong></li>`).join('')}</ul></section>`);
-    if (f.colpevole) b.unshift(`<section class="${f.passo === 3 ? 'colpo' : ''}"><div class="bara">${ritratto(f.colpevole.id)}<h1>${esc(f.colpevole.nome)}</h1><p>${gi(f.colpevole)}, spegni il microfono. Sei in arresto.</p></div></section><section>${ps(f.colpevole.testo)}<button class="link" data-act="leggi" data-c="finale">Fallo leggere al telefono</button><p>E ${esc(f.ultimo.nome)}? ${esc(f.ultimo.perche)}</p></section><section><h2>Chi avete accusato</h2>${righe(f.accuse.map((a) => [a.n, a.chi + (a.giusto ? '. Giusto!' : '')]))}</section>`);
+    if (f.colpevole) b.unshift(`<section class="${f.passo === 3 ? 'colpo' : ''}"><div class="bara">${ritratto(f.colpevole.id, f.colpevole.nome, true)}<h1>${esc(f.colpevole.nome)}</h1><p>${gi(f.colpevole)}, spegni il microfono. Sei in arresto.</p></div></section><section>${ps(f.colpevole.testo)}<button class="link" data-act="leggi" data-c="finale">Fallo leggere al telefono</button><p>E ${esc(f.ultimo.nome)}? ${esc(f.ultimo.perche)}</p></section><section><h2>Chi avete accusato</h2>${righe(f.accuse.map((a) => [a.n, a.chi + (a.giusto ? '. Giusto!' : '')]))}</section>`);
     if (f.talpa) b.unshift(`<section><h2>La Talpa era ${esc(f.talpa.nome)}</h2><p>${gi(f.talpa)} ha riempito i telefoni di veleno per tutta la sera.</p></section><section><h2>Classifica</h2><ol class="punti">${f.classifica.map((g) => `<li><span class="n">${g.tot}</span><div><b>${esc(g.n)}</b><small>${g.voci.length ? g.voci.map(([a, x]) => `${esc(a)} +${x}`).join(', ') : 'Ha partecipato con entusiasmo'}</small></div></li>`).join('')}</ol></section>`);
     if (f.destini) b.unshift(`<section><h1>Fine della diretta</h1><p>Rete Sfarzo ringrazia il cast, gli sponsor e le forze dell'ordine. Buon anno!</p></section><section><h2>Che fine hanno fatto</h2>${f.destini.map((x) => `<div class="innocente">${ritratto(x.id)}<div><h3>${esc(x.nome)}</h3><p>${esc(x.testo[0].toUpperCase() + x.testo.slice(1))}</p></div></div>`).join('')}</section>`);
     return `<div class="finale">${bott && st.regia ? `<button class="btn" style="margin-bottom:26px" data-act="avanti">Svela: ${bott}</button>` : ''}${b.join('')}${f.passo === 5 ? '<button class="btn due" data-act="nuova">Esci e torna all\'inizio</button>' : ''}</div>`;
