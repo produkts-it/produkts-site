@@ -166,6 +166,16 @@ const AZIONI = {
     if (!g) { await new Promise((ok) => setTimeout(ok, 700)); throw new Stop('Nome o PIN sbagliato.', 403); }
     return { token: g.t, stato: vista(s, v, g) };
   },
+  /** Uscita volontaria: in sala d'attesa il personaggio torna libero; a partita iniziata resta e si rientra con il PIN. */
+  async lascia(env, b) {
+    await cambia(env, b.codice, (s) => {
+      const g = chi(s, b.token);
+      if (s.fase) return;
+      s.g = s.g.filter((x) => x !== g);
+      if (s.regia === g.t) s.regia = s.g.length ? s.g[0].t : null;
+    });
+    return { ok: true };
+  },
   async stato(env, b) { const { v, s } = await leggi(env, b.codice); const g = chi(s, b.token); return b.v === v ? { uguale: true } : { stato: vista(s, v, g) }; },
 };
 // Azioni di chi è già in partita: modificano lo stato e restituiscono la vista aggiornata

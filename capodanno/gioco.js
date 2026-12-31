@@ -109,7 +109,7 @@
   }
   const testata = () => `<div class="sottopancia">${ritratto(st.io.id, st.io.nome, true)}<div class="fascia"><h1>${esc(st.io.nome)}</h1></div><div class="sotto">${esc(st.io.ruolo)}</div></div>`;
   const pubblicoIo = () => `<dl class="dl"><dt>Chi sei</dt><dd>${esc(st.io.chi)}</dd><dt>Come parli</dt><dd>${esc(st.io.vezzo)}</dd><dt>Cosa hai addosso</dt><dd>${esc(st.io.addosso)}</dd></dl><p class="tenue picc">Fin qui puoi raccontarlo a tutti.</p>`;
-  const pin = () => `<p class="tenue picc" style="margin-top:22px">Se cambi telefono o si chiude la pagina: codice <b>${esc(st.codice)}</b>, nome <b>${esc(st.io.n)}</b>, PIN <b>${esc(st.io.pin)}</b>.</p>${st.regia ? '' : `<button class="link" data-act="regia">Prendi tu la regia (adesso ce l'ha ${esc(st.registaNome)})</button>`}`;
+  const pin = () => `<p class="tenue picc" style="margin-top:22px">Se cambi telefono o si chiude la pagina: codice <b>${esc(st.codice)}</b>, nome <b>${esc(st.io.n)}</b>, PIN <b>${esc(st.io.pin)}</b>.</p>${st.regia ? '' : `<button class="link" data-act="regia">Prendi tu la regia (adesso ce l'ha ${esc(st.registaNome)})</button>`}<button class="btn due" style="margin-top:14px" data-act="nuova">Esci da questa partita</button>`;
 
   function attesa() {
     const url = location.origin + '/capodanno/?p=' + st.codice; let qr = '';
@@ -245,7 +245,13 @@
     async voto() { if (!bozze.chi || !bozze.arma || !bozze.talpa) return avviso('Rispondi a tutte e tre le domande.'); if (await fai('voto', { chi: bozze.chi, arma: bozze.arma, talpa: bozze.talpa, missione: !!bozze.missione })) { avviso('Voto registrato.'); scrollTo(0, 0); } },
     ascolta(d) { parla(d.t); }, leggi(d) { parla({ prologo: st.prologo, delitto: st.delitto, finale: st.finale && st.finale.colpevole && st.finale.colpevole.testo }[d.c]); },
     via() { zitto(); $('#sopra').innerHTML = ''; if (st.fase === 3 || st.fase === 4) { scheda = 'prove'; disegna(); scrollTo(0, 0); } },
-    nuova() { if (!confirm('Uscire dalla partita su questo telefono?')) return; mem.set('io', null); location.href = '/capodanno/'; },
+    async nuova() {
+      const t = st.fase === 0 ? 'Uscire da questa partita? Il tuo personaggio torna libero.' + (st.regia && st.cast.length > 1 ? ' La regia passa a un altro.' : '')
+        : st.fase < 6 ? `La partita è in corso. Se esci, per rientrare ti servono il codice ${st.codice} e il PIN ${st.io.pin}. Uscire?` : 'Uscire dalla partita su questo telefono?';
+      if (!confirm(t)) return;
+      try { await api('lascia'); } catch (e) { if (e.stato !== 403 && e.stato !== 404) return avviso(e.message); }
+      io = null; mem.set('io', null); location.href = '/capodanno/';
+    },
   };
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) AZ[b.dataset.act](b.dataset); });
   document.addEventListener('input', (e) => { const k = e.target.dataset.b; if (!k) return; bozze[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; if (k === 'note' && io) mem.set('note-' + io.codice, bozze.note); });
