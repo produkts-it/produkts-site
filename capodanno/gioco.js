@@ -187,7 +187,7 @@
     if (f.innocenti && f.passo === 2) b.push(`<section><h2>Potete respirare</h2>${f.innocenti.map((x) => `<div class="innocente">${ritratto(x.id)}<div><h3>${esc(x.nome)}</h3><p>${esc(x.perche)}</p></div></div>`).join('')}</section><section><h1>Ne restano due</h1><ul class="cast">${f.rimasti.map((x) => `<li>${ritratto(x.id)}<strong>${esc(x.nome)}</strong></li>`).join('')}</ul></section>`);
     if (f.colpevole) b.unshift(`<section class="${f.passo === 3 ? 'colpo' : ''}"><div class="bara">${ritratto(f.colpevole.id)}<h1>${esc(f.colpevole.nome)}</h1><p>${gi(f.colpevole)}, spegni il microfono. Sei in arresto.</p></div></section><section>${ps(f.colpevole.testo)}<button class="link" data-act="leggi" data-c="finale">Fallo leggere al telefono</button><p>E ${esc(f.ultimo.nome)}? ${esc(f.ultimo.perche)}</p></section><section><h2>Chi avete accusato</h2>${righe(f.accuse.map((a) => [a.n, a.chi + (a.giusto ? '. Giusto!' : '')]))}</section>`);
     if (f.talpa) b.unshift(`<section><h2>La Talpa era ${esc(f.talpa.nome)}</h2><p>${gi(f.talpa)} ha riempito i telefoni di veleno per tutta la sera.</p></section><section><h2>Classifica</h2><ol class="punti">${f.classifica.map((g) => `<li><span class="n">${g.tot}</span><div><b>${esc(g.n)}</b><small>${g.voci.length ? g.voci.map(([a, x]) => `${esc(a)} +${x}`).join(', ') : 'Ha partecipato con entusiasmo'}</small></div></li>`).join('')}</ol></section>`);
-    if (f.destini) b.unshift(`<section><h1>Buon anno!</h1><p>Alla mezzanotte vera mancano</p><div class="conto" data-conto></div></section><section><h2>Che fine hanno fatto</h2>${f.destini.map((x) => `<div class="innocente">${ritratto(x.id)}<div><h3>${esc(x.nome)}</h3><p>${esc(x.testo[0].toUpperCase() + x.testo.slice(1))}</p></div></div>`).join('')}</section>`);
+    if (f.destini) b.unshift(`<section><h1>Fine della diretta</h1><p>Rete Sfarzo ringrazia il cast, gli sponsor e le forze dell'ordine. Buon anno!</p></section><section><h2>Che fine hanno fatto</h2>${f.destini.map((x) => `<div class="innocente">${ritratto(x.id)}<div><h3>${esc(x.nome)}</h3><p>${esc(x.testo[0].toUpperCase() + x.testo.slice(1))}</p></div></div>`).join('')}</section>`);
     return `<div class="finale">${bott && st.regia ? `<button class="btn" style="margin-bottom:26px" data-act="avanti">Svela: ${bott}</button>` : ''}${b.join('')}${f.passo === 5 ? '<button class="btn due" data-act="nuova">Esci e torna all\'inizio</button>' : ''}</div>`;
   }
   const PROSSIMA = { 1: 'Via al delitto (Round 1)', 2: 'Passa al Round 2', 3: 'Passa al Round 3', 4: 'Apri il televoto', 5: 'Chiudi il televoto' };
@@ -233,14 +233,8 @@
 
   // ---- Orologi e fuochi ----
   const pad = (n) => String(n).padStart(2, '0');
-  let scoccata = false;
   function orologi() {
     const d = new Date(); document.querySelectorAll('[data-ora]').forEach((e) => { e.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); });
-    const c = $('[data-conto]'); if (!c) return;
-    const dopo = d.getMonth() === 0 && d.getDate() === 1;
-    if (dopo) { c.textContent = d.getFullYear(); if (!scoccata) { scoccata = true; fuochi(20000); } return; }
-    const s = Math.max(0, Math.ceil((new Date(d.getFullYear() + 1, 0, 1) - d) / 1000)), h = Math.floor(s / 3600);
-    c.textContent = h > 99 ? Math.ceil(s / 86400) + ' gg' : (h ? h + ':' : '') + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60);
   }
   setInterval(orologi, 1000);
   function fuochi(ms) {
